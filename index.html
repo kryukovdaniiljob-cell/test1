@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini-AHU | Ценовая аналитика 2025</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --db: #1f4e79; --bl: #4472c4; --lbl: #9dc3e6; --vlb: #dae3f3;
+    --dg: #375623; --gr: #70ad47; --lgr: #a9d18e; --vlg: #e2efda;
+    --do: #c55a11; --or: #ed7d31; --lor: #f4b183; --vlo: #fce4d6;
+    --dr: #c00000; --lrd: #ff9999; --gy: #d9d9d9; --dgy: #595959;
+    --lgy: #f2f2f2; --wh: #ffffff; --bk: #000000;
+    --shadow: 0 2px 12px rgba(0,0,0,.12);
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #222; font-size: 13px; }
+
+  /* ── NAV ── */
+  .topbar { background: var(--db); color: #fff; padding: 0 24px; display: flex; align-items: center; height: 54px; gap: 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .topbar h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .topbar span { font-size: 11px; opacity: .7; margin-left: 6px; }
+  .nav-tabs { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+  .nav-tab { padding: 6px 13px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); transition: .2s; white-space: nowrap; }
+  .nav-tab:hover { background: rgba(255,255,255,.15); color: #fff; }
+  .nav-tab.active { background: rgba(255,255,255,.22); color: #fff; }
+
+  /* ── LAYOUT ── */
+  .page { display: none; padding: 20px 24px 40px; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi-card { background: var(--wh); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid var(--bl); }
+  .kpi-card .kpi-label { font-size: 10px; color: var(--dgy); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .kpi-card .kpi-value { font-size: 26px; font-weight: 800; color: var(--db); line-height: 1; }
+  .kpi-card .kpi-sub { font-size: 10px; color: var(--dgy); margin-top: 4px; }
+  .kpi-card.green  { border-top-color: var(--gr); } .kpi-card.green .kpi-value  { color: var(--dg); }
+  .kpi-card.orange { border-top-color: var(--or); } .kpi-card.orange .kpi-value { color: var(--do); }
+  .kpi-card.red    { border-top-color: var(--dr); } .kpi-card.red .kpi-value    { color: var(--dr); }
+
+  /* ── SECTIONS ── */
+  .section { background: var(--wh); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+  .section-head { background: var(--db); color: #fff; padding: 10px 16px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .section-head.green  { background: var(--dg); }
+  .section-head.orange { background: var(--do); }
+  .section-head.gray   { background: var(--dgy); }
+  .section-body { padding: 16px; }
+
+  /* ── TABLES ── */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead tr { background: var(--vlb); }
+  thead th { padding: 8px 10px; text-align: left; font-weight: 700; font-size: 11px; white-space: nowrap; border-bottom: 2px solid var(--lbl); color: var(--db); }
+  tbody tr:nth-child(even) { background: var(--lgy); }
+  tbody tr:hover { background: var(--vlb); }
+  tbody td { padding: 7px 10px; border-bottom: 1px solid #e8e8e8; white-space: nowrap; }
+
+  /* brand row colors */
+  tr.shuft  td { background: var(--vlb) !important; }
+  tr.briz   td { background: var(--vlg) !important; }
+  tr.turkov td { background: var(--vlo) !important; }
+  tr.komf   td { background: var(--gy) !important; }
+  tr.naveka td { background: #ffeeee !important; }
+  tr.rcs    td { background: var(--lgy) !important; }
+
+  /* badges */
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .badge-green  { background: var(--lgr); color: var(--dg); }
+  .badge-red    { background: var(--lrd); color: var(--dr); }
+  .badge-orange { background: var(--lor); color: var(--do); }
+  .badge-blue   { background: var(--lbl); color: var(--db); }
+  .badge-gold   { background: #ffe066; color: #7a5a00; }
+  .badge-gray   { background: var(--gy); color: var(--dgy); }
+
+  /* pci bar */
+  .pci-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .pci-bar { height: 10px; border-radius: 5px; min-width: 4px; }
+
+  /* ── GRID 2-col ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:900px){ .grid2 { grid-template-columns: 1fr; } }
+
+  /* ── INSIGHT CARDS ── */
+  .insight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 12px; }
+  .insight-card { border-radius: var(--radius); padding: 14px 16px; border-left: 5px solid; }
+  .insight-card.attack { background: var(--vlg); border-color: var(--gr); }
+  .insight-card.defend { background: var(--vlb); border-color: var(--bl); }
+  .insight-card.watch  { background: var(--vlo); border-color: var(--or); }
+  .insight-card.risk   { background: #fff0f0; border-color: var(--dr); }
+  .insight-card h4 { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .insight-card p  { font-size: 11px; line-height: 1.5; color: #444; }
+
+  /* ── CHART containers ── */
+  .chart-box { position: relative; height: 320px; padding: 8px; }
+
+  /* ── ARCH boxes ── */
+  .arch-layer { border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+  .arch-head { padding: 10px 16px; font-weight: 700; font-size: 12px; color: #fff; }
+  .arch-body { padding: 10px 16px; font-size: 11px; line-height: 1.8; }
+  .arch-body li { margin-left: 16px; }
+
+  /* ── ACTION PLAN ── */
+  .plan-col { display: flex; flex-direction: column; gap: 10px; }
+  .plan-item { border-radius: 6px; padding: 12px 14px; }
+  .plan-item h4 { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .plan-item p  { font-size: 11px; color: #555; line-height: 1.5; }
+
+  /* search */
+  .search-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .search-row input, .search-row select { padding: 7px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 12px; }
+  .search-row input { flex: 1; min-width: 160px; }
+
+  /* ladder table highlight */
+  .col-d3 { background: #e8f5e9 !important; font-weight: 700; color: var(--dg); }
+  .col-retail { font-weight: 700; }
+  .margin-ok   { color: var(--dg); font-weight: 700; }
+  .margin-warn { color: var(--do); font-weight: 700; }
+  .margin-risk { color: var(--dr); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Mini-AHU Competitive Analytics</h1>
+  <span>Россия · 2025 · SHUFT vs BRIZ, TURKOV, KOMFOVENT, NAVEKA, RCS</span>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('dashboard',this)">Dashboard</div>
+    <div class="nav-tab" onclick="showPage('taxonomy',this)">SKU Таксономия</div>
+    <div class="nav-tab" onclick="showPage('pricing',this)">Цены SHUFT</div>
+    <div class="nav-tab" onclick="showPage('competitors',this)">База конкурентов</div>
+    <div class="nav-tab" onclick="showPage('bench',this)">Бенчмарк</div>
+    <div class="nav-tab" onclick="showPage('gap',this)">Gap Analysis</div>
+    <div class="nav-tab" onclick="showPage('pci',this)">PCI &amp; Маржа</div>
+    <div class="nav-tab" onclick="showPage('bi',this)">BI Архитектура</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ DASHBOARD ══════════════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Конкурентов в базе</div>
+      <div class="kpi-value">5</div>
+      <div class="kpi-sub">BRIZ · TURKOV · KOMFOVENT · NAVEKA · RCS</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">SKU SHUFT</div>
+      <div class="kpi-value">~130</div>
+      <div class="kpi-sub">CAU + UniMAX-P/R + PVS + RVX</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">PCI SHUFT</div>
+      <div class="kpi-value">0.62–0.88</div>
+      <div class="kpi-sub">Price Competitiveness Index</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Монопольных ниш</div>
+      <div class="kpi-value">3</div>
+      <div class="kpi-sub">PE · HE-AC · CAU/VIM</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Макс. преимущество</div>
+      <div class="kpi-value">−55%</div>
+      <div class="kpi-sub">SHUFT D3 vs KOMFOVENT dealer</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Активных рисков</div>
+      <div class="kpi-value">2</div>
+      <div class="kpi-sub">NAVEKA демпинг + MSRP &gt; TURKOV</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="grid2">
+    <div class="section">
+      <div class="section-head">PCI по сегментам (SHUFT D3 / Ближайший конкурент)</div>
+      <div class="chart-box"><canvas id="chartPCI"></canvas></div>
+    </div>
+    <div class="section">
+      <div class="section-head green">Розничные цены по линейкам (мин–макс, ₽)</div>
+      <div class="chart-box"><canvas id="chartRanges"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Positioning table -->
+  <div class="section">
+    <div class="section-head">Матрица ценового позиционирования (дилерский уровень)</div>
+    <div class="section-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Сегмент</th><th>м³/ч</th>
+            <th>SHUFT D3</th><th>BRIZ Dealer</th><th>TURKOV D2</th><th>KOMFOVENT Deal.</th>
+            <th>PCI</th><th>Статус</th>
+          </tr></thead>
+          <tbody id="posTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights -->
+  <div class="section">
+    <div class="section-head orange">Стратегические приоритеты</div>
+    <div class="section-body">
+      <div class="insight-grid">
+        <div class="insight-card attack">
+          <h4>🎯 АТАКУЙ: UniMAX-R vs Orbita</h4>
+          <p>SHUFT D3: 246 020 ₽ vs TURKOV Orbita D2: 396 900 ₽<br><strong>Преимущество −38%.</strong> Orbita — главная атакуемая ниша. Push у проектировщиков даст замещение.</p>
+        </div>
+        <div class="insight-card defend">
+          <h4>🏆 ЗАЩИЩАЙ: PE-исполнение (Монополия)</h4>
+          <p>Единственный бренд с подвесным исполнением в классе. Нет аналогов у BRIZ, TURKOV, KOMFOVENT. Усилить маркетинг уникальности.</p>
+        </div>
+        <div class="insight-card watch">
+          <h4>⚠️ МОНИТОРЬ: NAVEKA демпинг</h4>
+          <p>NAVEKA D3 (VEL EC): 186 032 ₽ vs SHUFT 215 861 ₽ = <strong>−16%.</strong> Непоследовательная стратегия — в водяном сегменте они дороже. Мониторинг ежемесячно.</p>
+        </div>
+        <div class="insight-card risk">
+          <h4>❗ ОПТИМИЗИРУЙ: MSRP vs TURKOV</h4>
+          <p>SHUFT MSRP 378 703 ₽ &gt; TURKOV 359 000 ₽ (+5.5%) в нижнем сегменте. Психологический барьер для розничных покупателей. Рекомендация: −3–5% или усилить TCO-коммуникацию.</p>
+        </div>
+        <div class="insight-card attack">
+          <h4>💰 ЗАМЕЩАЙ: KOMFOVENT</h4>
+          <p>SHUFT D3 дешевле KOMFOVENT dealer на <strong>12–55%</strong> в зависимости от модели. Целевая атака на проектировщиков, работающих с KOMFOVENT.</p>
+        </div>
+        <div class="insight-card defend">
+          <h4>📊 ЗАКРОЙ GAP: Ротор 1500+</h4>
+          <p>TURKOV Orbita VX 1500–4000: 997 200 – 1 578 600 ₽. У SHUFT нет аналога. Расширение UniMAX-R в этот диапазон закроет пробел.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ SKU TAXONOMY ══════════════════════════════════════════ -->
+<div id="page-taxonomy" class="page">
+  <div class="section">
+    <div class="section-head">Товарная таксономия (L1–L6) — все бренды</div>
+    <div class="section-body">
+      <div class="search-row">
+        <input type="text" id="taxSearch" placeholder="Поиск по линейке, аналогу..." oninput="filterTax()">
+        <select id="taxBrand" onchange="filterTax()">
+          <option value="">Все бренды</option>
+          <option>SHUFT</option><option>BRIZ</option><option>TURKOV</option>
+          <option>KOMFOVENT</option><option>NAVEKA</option><option>RCS</option>
+        </select>
+        <select id="taxSeg" onchange="filterTax()">
+          <option value="">Все сегменты</option>
+          <option>Бюджет</option><option>Средний</option><option>Сред./Прем.</option>
+          <option>Премиум</option><option>High-End</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Бренд</th><th>Линейка</th><th>Функция</th><th>Рекуп.</th>
+            <th>Исполнение</th><th>Нагрев.</th><th>Привод</th><th>м³/ч</th>
+            <th>Розн. мин</th><th>Розн. макс</th><th>SKU</th><th>Сегмент</th><th>Аналог конкурента</th>
+          </tr></thead>
+          <tbody id="taxTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ SHUFT PRICING ══════════════════════════════════════════ -->
+<div id="page-pricing" class="page">
+  <div class="section">
+    <div class="section-head">Скидочная лестница SHUFT — все ключевые модели</div>
+    <div class="section-body" style="background:var(--vlb);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:11px;">
+      <strong>Уровни скидок (от розницы):</strong>
+      РИЦ −37.5% · Д0 −39% · Д1 −41.5% · Д2 −43% · <strong style="color:var(--dg)">Д3 (Big Dealer) −45%</strong> · Целевой клиент −53%
+    </div>
+    <div class="search-row">
+      <input type="text" id="priceSearch" placeholder="Поиск по линейке..." oninput="filterPricing()">
+      <select id="priceType" onchange="filterPricing()">
+        <option value="">Все типы</option>
+        <option>UniMAX-P</option><option>UniMAX-R</option><option>PVS Star</option><option>RVX Universe</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Линейка</th><th>м³/ч</th><th>Нагрев.</th><th>Привод</th>
+          <th>ТЦ (закупка)</th><th class="col-retail">Розница</th>
+          <th>РИЦ −37.5%</th><th>Д0 −39%</th><th>Д1 −41.5%</th>
+          <th>Д2 −43%</th><th class="col-d3">Д3 −45%</th>
+          <th>Цел.кл. −53%</th><th>% маржи (Д3)</th>
+        </tr></thead>
+        <tbody id="priceTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ COMPETITORS ══════════════════════════════════════════ -->
+<div id="page-competitors" class="page">
+  <div class="section">
+    <div class="section-head green">База данных цен конкурентов — 58 позиций</div>
+    <div class="section-body">
+      <div class="search-row">
+        <input type="text" id="compSearch" placeholder="Поиск по модели..." oninput="filterComp()">
+        <select id="compBrand" onchange="filterComp()">
+          <option value="">Все бренды</option>
+          <option>BRIZ</option><option>TURKOV</option><option>KOMFOVENT</option><option>NAVEKA</option><option>RCS</option>
+        </select>
+        <select id="compType" onchange="filterComp()">
+          <option value="">Все типы</option>
+          <option>Пластин.</option><option>Роторный</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Бренд</th><th>Модель</th><th>Рекуп.</th><th>Испол.</th>
+            <th>Нагрев.</th><th>Привод</th><th>м³/ч</th>
+            <th>Розница</th><th>РИЦ/Д1</th><th>Дилер</th><th>Спец/Д2</th><th>Дата</th>
+          </tr></thead>
+          <tbody id="compTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ BENCHMARKING ══════════════════════════════════════════ -->
+<div id="page-bench" class="page">
+  <div class="section">
+    <div class="section-head orange">Head-to-Head Benchmarking — SHUFT D3 vs Конкуренты</div>
+    <div class="section-body" style="background:var(--vlo);border-radius:6px;padding:10px;margin-bottom:12px;font-size:11px;">
+      Уровень сравнения: <strong>SHUFT D3 (−45%)</strong> vs <strong>BRIZ Dealer (−40%)</strong> vs <strong>TURKOV D2 (−30%)</strong> vs <strong>KOMFOVENT Dealer (~−30%)</strong>
+      <br>PCI &lt; 1.00 = SHUFT дешевле конкурента
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Сегмент</th><th>Модель SHUFT</th><th>SHUFT D3</th>
+          <th>Конкурент</th><th>Цена конкурента</th>
+          <th>PCI</th><th>Δ%</th><th>Разница ₽</th><th>Вывод</th><th>Угроза</th>
+        </tr></thead>
+        <tbody id="benchTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ GAP ANALYSIS ══════════════════════════════════════════ -->
+<div id="page-gap" class="page">
+  <div class="section">
+    <div class="section-head green">SKU Gap Analysis — покрытие ассортимента по сегментам</div>
+    <div class="section-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Сегмент (Тип/Испол./Нагр./Привод)</th>
+            <th>SHUFT</th><th>BRIZ</th><th>TURKOV</th>
+            <th>KOMFOVENT</th><th>NAVEKA</th><th>RCS</th>
+            <th>Конкурентов</th><th>Позиция SHUFT</th>
+          </tr></thead>
+          <tbody id="gapTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head">Карта покрытия (визуал)</div>
+    <div class="chart-box" style="height:400px;"><canvas id="chartGap"></canvas></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PCI & MARGIN ══════════════════════════════════════════ -->
+<div id="page-pci" class="page">
+  <div class="grid2">
+    <div class="section">
+      <div class="section-head">PCI Индекс по сегментам</div>
+      <div class="chart-box"><canvas id="chartPCI2"></canvas></div>
+    </div>
+    <div class="section">
+      <div class="section-head green">Маржа SHUFT по уровням продажи</div>
+      <div class="chart-box"><canvas id="chartMargin"></canvas></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head">Price Competitiveness Index (PCI) — детальная таблица</div>
+    <div class="section-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Сегмент</th><th>м³/ч</th><th>SHUFT D3</th>
+            <th>Ближ. конкурент</th><th>Цена конк.</th>
+            <th>PCI</th><th>Оценка</th><th>Рекомендация</th>
+          </tr></thead>
+          <tbody id="pciTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head green">Маржинальный анализ — ключевые модели</div>
+    <div class="section-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Модель</th><th>ТЦ</th><th>Розница</th>
+            <th>РИЦ</th><th>Д0</th><th>Д1</th><th>Д2</th>
+            <th class="col-d3">Д3</th><th>Цел.кл.</th><th>Маржа D3</th>
+          </tr></thead>
+          <tbody id="marginTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ BI ARCHITECTURE ══════════════════════════════════════════ -->
+<div id="page-bi" class="page">
+  <div class="section">
+    <div class="section-head gray">Архитектура BI/AI-сервиса мониторинга цен</div>
+    <div class="section-body">
+      <div class="arch-layer">
+        <div class="arch-head" style="background:var(--dgy)">УРОВЕНЬ 5: GOVERNANCE &amp; УПРАВЛЕНИЕ</div>
+        <div class="arch-body" style="background:#f9f9f9">
+          <ul>
+            <li>Версионирование прайсов: <strong>SCD Type 2</strong> — хранение полной истории изменений</li>
+            <li>Ответственные: pricing analyst + product manager</li>
+            <li>Data quality checks: completeness ≥ 90%, freshness ≤ 30 дней</li>
+            <li>Аудит аномалий: ручная проверка при σ &gt; 2.5 от медианы</li>
+            <li>ROI сервиса: целевой +5% выигранных тендеров / квартал</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-head" style="background:var(--bl)">УРОВЕНЬ 4: BI &amp; ДОСТАВКА (Visualization Layer)</div>
+        <div class="arch-body" style="background:var(--vlb)">
+          <ul>
+            <li><strong>Power BI / Apache Superset</strong> — live-дашборд PCI, price waterfall, heatmap конкурентов</li>
+            <li><strong>Этот сайт</strong> — статический HTML-отчёт, генерируется автоматически</li>
+            <li><strong>Email-дайджест</strong> — еженедельный отчёт об изменениях цен конкурентов</li>
+            <li><strong>REST API (FastAPI)</strong> — рекомендация скидки при создании КП в CRM</li>
+            <li><strong>Telegram-бот</strong> — оперативные уведомления при ценовых аномалиях</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-head" style="background:var(--do)">УРОВЕНЬ 3: АНАЛИТИЧЕСКИЙ ДВИЖОК (Analytics Engine)</div>
+        <div class="arch-body" style="background:var(--vlo)">
+          <ul>
+            <li><strong>Pricing Analytics Module</strong> — PCI, медиана/σ/IQR, аномалии автоматически</li>
+            <li><strong>Competitor Tracking</strong> — delta цен по каждому SKU-аналогу за период</li>
+            <li><strong>Elasticity Estimator</strong> — анализ продаж SHUFT по уровням скидок</li>
+            <li><strong>Alert Engine</strong> — триггер при изменении цены &gt;3% или новом SKU конкурента</li>
+            <li><strong>AI Price Recommender</strong> — LightGBM для рекомендации оптимальной цены</li>
+            <li><strong>Segment Heatmap</strong> — карта горячих/холодных ниш по PCI</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-head" style="background:var(--dg)">УРОВЕНЬ 2: ETL &amp; НОРМАЛИЗАЦИЯ (Processing Layer)</div>
+        <div class="arch-body" style="background:var(--vlg)">
+          <ul>
+            <li><strong>Apache Airflow / Prefect</strong> — оркестрация пайплайнов (расписания, retry, мониторинг)</li>
+            <li><strong>NLP-матчинг SKU</strong> — rapidfuzz + scikit-learn для fuzzy matching брендов/моделей</li>
+            <li><strong>Дедупликация</strong> — алгоритм группировки зеркальных L/R позиций</li>
+            <li><strong>Расчёт метрик</strong> — PCI, Gap Analysis, маржинальные зоны автоматически</li>
+            <li><strong>PostgreSQL (OLTP)</strong> + <strong>ClickHouse (OLAP)</strong> — двухуровневое хранилище</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-head" style="background:var(--db)">УРОВЕНЬ 1: ИСТОЧНИКИ ДАННЫХ (Data Sources)</div>
+        <div class="arch-body" style="background:var(--vlb)">
+          <ul>
+            <li><strong>Прайс-листы PDF/Excel</strong> — ручная загрузка или email-парсинг (ежемесячно)</li>
+            <li><strong>Веб-скрапинг</strong> — Scrapy + Playwright для динамических сайтов (еженедельно)</li>
+            <li><strong>1C/ERP SHUFT</strong> — номенклатура и цены через API/CSV (ежедневно)</li>
+            <li><strong>CRM</strong> — сделки по дилерам, уровни скидок, частота заказов</li>
+            <li><strong>Яндекс.Маркет / ЭТМ / Protek</strong> — внешний мониторинг розничных цен</li>
+            <li><strong>ЦБ РФ API</strong> — курсы USD, EUR, CNY (ежедневно)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">KPI сервиса мониторинга</div>
+    <div class="section-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>KPI</th><th>Цель</th><th>Частота</th><th>Ответственный</th><th>Инструмент</th></tr></thead>
+          <tbody>
+            <tr><td>Покрытие прайсов конкурентов</td><td>≥ 5 брендов, 100% SKU</td><td>Ежемесячно</td><td>Pricing analyst</td><td>Tracker dashboard</td></tr>
+            <tr><td>Время загрузки нового прайса</td><td>≤ 48 часов</td><td>Per event</td><td>Авто (ETL)</td><td>Airflow + Alert</td></tr>
+            <tr><td>Точность матчинга аналогов</td><td>≥ 90% верных пар</td><td>Квартально</td><td>Product manager</td><td>Ручная верификация</td></tr>
+            <tr><td>Выявление ценовых аномалий</td><td>≥ 80% от реальных</td><td>Еженедельно</td><td>Система</td><td>IQR алгоритм</td></tr>
+            <tr><td>Актуальность PCI отчёта</td><td>≤ 30 дней</td><td>Ежемесячно</td><td>Авто</td><td>Airflow pipeline</td></tr>
+            <tr><td>Реакция на ценовое изменение</td><td>≤ 5 рабочих дней</td><td>Per event</td><td>Pricing manager</td><td>Telegram + Email</td></tr>
+            <tr><td>Покрытие новых SKU конкурентов</td><td>100% за 2 недели</td><td>Per event</td><td>Pricing analyst</td><td>Парсер + CRM</td></tr>
+            <tr><td><strong>ROI сервиса</strong></td><td><strong>+5% выигранных тендеров</strong></td><td><strong>Квартально</strong></td><td><strong>CFO</strong></td><td><strong>CRM Analytics</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head orange">Action Plan</div>
+    <div class="section-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+        <div class="plan-col">
+          <div style="font-weight:700;font-size:12px;color:var(--dg);margin-bottom:8px;">⚡ Quick Wins (0–3 мес.)</div>
+          <div class="plan-item" style="background:var(--vlg);border-left:4px solid var(--gr)">
+            <h4>1. Снизить MSRP на 3–5%</h4>
+            <p>UniMAX-P 350–850 VEL EC — убрать психологический барьер выше TURKOV</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlg);border-left:4px solid var(--gr)">
+            <h4>2. TCO-калькулятор</h4>
+            <p>Борьба с NAVEKA: EC экономия электроэнергии в ₽/год — клиент видит выгоду</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlg);border-left:4px solid var(--gr)">
+            <h4>3. Маркетинг PE-монополии</h4>
+            <p>Нет конкурентов — нет маркетинга. Усилить коммуникацию уникальности подвесного</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlg);border-left:4px solid var(--gr)">
+            <h4>4. Мониторинг NAVEKA</h4>
+            <p>Ежемесячное обновление цен — агрессивная стратегия требует реакции</p>
+          </div>
+        </div>
+        <div class="plan-col">
+          <div style="font-weight:700;font-size:12px;color:var(--do);margin-bottom:8px;">📈 Средний срок (3–12 мес.)</div>
+          <div class="plan-item" style="background:var(--vlo);border-left:4px solid var(--or)">
+            <h4>5. Атака Orbita у проектировщиков</h4>
+            <p>UniMAX-R на 38% дешевле при том же функционале — адресная кампания</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlo);border-left:4px solid var(--or)">
+            <h4>6. Замещение KOMFOVENT</h4>
+            <p>Разница 35–55% — показать через TCO, что SHUFT закрывает те же задачи</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlo);border-left:4px solid var(--or)">
+            <h4>7. Запуск BI-мониторинга</h4>
+            <p>MVP: автоматическая загрузка прайсов + PCI отчёт + Telegram-алерты</p>
+          </div>
+        </div>
+        <div class="plan-col">
+          <div style="font-weight:700;font-size:12px;color:var(--db);margin-bottom:8px;">🚀 Долгосрочно (12+ мес.)</div>
+          <div class="plan-item" style="background:var(--vlb);border-left:4px solid var(--bl)">
+            <h4>8. ML Price Recommender в CRM</h4>
+            <p>Автоматическое предложение оптимального уровня скидки при создании КП</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlb);border-left:4px solid var(--bl)">
+            <h4>9. Расширить UniMAX-R до 2500+ м³/ч</h4>
+            <p>Закрыть gap vs Orbita VX — только TURKOV сейчас в этом сегменте</p>
+          </div>
+          <div class="plan-item" style="background:var(--vlb);border-left:4px solid var(--bl)">
+            <h4>10. Водяной нагрев 2500+ м³/ч</h4>
+            <p>TURKOV ZENIT HECO V 2500 W — единственный игрок. Стратегическая ниша</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const posData = [
+  ["Plate+E+EC Верт.","350–500","215 861 ₽","259 212 ₽","251 300 ₽","н/д",0.83,"✅ SHUFT −17% vs BRIZ"],
+  ["Plate+E+EC Верт.","700–900","222 933 ₽","269 100 ₽","397 600 ₽","312 200 ₽",0.83,"✅ SHUFT −11%..−44%"],
+  ["Plate+E+EC Верт.","1400–2200","466 546 ₽","559 250 ₽","551 600 ₽","671 300 ₽",0.83,"✅ SHUFT −17%..−31%"],
+  ["Plate+W+EC Верт.","700–900","234 938 ₽","291 942 ₽","н/д","307 300 ₽",0.81,"✅ SHUFT −19%..−24%"],
+  ["Plate+W+EC Верт.","1400–2200","368 221 ₽","566 123 ₽","н/д","589 400 ₽",0.65,"✅ SHUFT −35%..−38%"],
+  ["Rotary+E+EC Верт.","350–500","246 020 ₽","308 893 ₽","396 900 ₽","396 200 ₽",0.62,"✅ SHUFT −20%..−38%"],
+  ["Rotary+E+EC Верт.","700–900","281 375 ₽","336 805 ₽","451 080 ₽","397 600 ₽",0.84,"✅ SHUFT −16%..−38%"],
+  ["Pendant (PE+EC)","350–2200","245 940 ₽+","НЕТ","НЕТ","НЕТ",null,"🏆 МОНОПОЛИЯ SHUFT"],
+  ["Compact PVS/RVX","150–1300","48–182 тр","н/д","н/д","52–192 тр",0.93,"⚠️ Паритет с RCS"],
+  ["VEL EC vs NAVEKA","350–500","215 861 ₽","н/д","186 032 ₽ (NAV)","н/д",1.16,"❌ NAVEKA ДЕШЕВЛЕ"],
+];
+
+const taxData = [
+  ["SHUFT","CAU/VIM","Приточная","Нет","Компактная настенная","Электр.","AC","100–500","37 803 ₽","89 672 ₽","~30","Бюджет","НЕТ АНАЛОГОВ"],
+  ["SHUFT","UniMAX-P VEL EC","П-В","Пластинч.","Верт.","Электр.","EC","350–2200","378 703 ₽","886 728 ₽","~10","Сред./Прем.","BRIZ ZPVP VEL EC / TURKOV HECO V E"],
+  ["SHUFT","UniMAX-P VEL","П-В","Пластинч.","Верт.","Электр.","AC","350–1500","358 869 ₽","599 778 ₽","~8","Средний","BRIZ ZPVP VEL"],
+  ["SHUFT","UniMAX-P VWL EC","П-В","Пластинч.","Верт.","Водяной","EC","350–2200","360 356 ₽","712 758 ₽","~10","Сред./Прем.","BRIZ ZPVP VWL EC / KOMFOVENT V-W"],
+  ["SHUFT","UniMAX-P PE","П-В","Пластинч.","Подвесная","Электр.","AC","350–1500","332 431 ₽","656 790 ₽","~8","Средний","🏆 НЕТ ПРЯМЫХ АНАЛОГОВ"],
+  ["SHUFT","UniMAX-P PE EC","П-В","Пластинч.","Подвесная","Электр.","EC","350–2200","431 474 ₽","908 165 ₽","~10","Сред./Прем.","🏆 НЕТ ПРЯМЫХ АНАЛОГОВ"],
+  ["SHUFT","UniMAX-P HE","П-В","Пластинч.","Горизонт.","Электр.","AC","350–1500","378 186 ₽","608 081 ₽","~8","Средний","🏆 НЕТ ПРЯМЫХ АНАЛОГОВ"],
+  ["SHUFT","UniMAX-P HE EC","П-В","Пластинч.","Горизонт.","Электр.","EC","350–2200","360 356 ₽","712 758 ₽","~8","Сред./Прем.","TURKOV ZENIT HECO X"],
+  ["SHUFT","UniMAX-R VER EC","П-В","Роторный","Верт.","Электр.","EC","350–2000","447 309 ₽","939 520 ₽","~8","Премиум","BRIZ ZPVR HE EC / TURKOV Orbita V E"],
+  ["SHUFT","UniMAX-R VWR EC","П-В","Роторный","Верт.","Водяной","EC","350–2000","511 591 ₽","939 520 ₽","~8","Премиум","BRIZ ZPVR HW EC"],
+  ["SHUFT","PVS Star","П-В","Пластинч.","Компактная","Электр.","AC","200–1300","84 000 ₽","331 300 ₽","6","Бюджет","RCS-U серии"],
+  ["SHUFT","RVX Universe","П-В","Роторный","Компактная","Электр.","EC-Inv","150–1300","122 600 ₽","331 300 ₽","7","Бюджет","RCS-P 3.0"],
+  ["BRIZ","ZPVP VEL EC","П-В","Пластинч.","Верт.","Электр.","EC","450–2200","432 020 ₽","980 424 ₽","~10","Сред./Прем.","SHUFT UniMAX-P VEL EC"],
+  ["BRIZ","ZPVP VWL EC","П-В","Пластинч.","Верт.","Водяной","EC","450–2200","457 962 ₽","992 402 ₽","~8","Сред./Прем.","SHUFT UniMAX-P VWL EC"],
+  ["BRIZ","ZPVP PE EC","П-В","Пластинч.","Подвесная","Электр.","EC","450–2200","494 822 ₽","1 041 499 ₽","~8","Сред./Прем.","SHUFT UniMAX-P PE EC"],
+  ["BRIZ","ZPVP HE EC","П-В","Пластинч.","Горизонт.","Электр.","EC","450–2200","426 959 ₽","903 397 ₽","~8","Сред./Прем.","SHUFT UniMAX-P HE EC"],
+  ["BRIZ","ZPVR HE EC","П-В","Роторный","Гориз.","Электр.","EC","450–2200","н/д","н/д","~5","Премиум","SHUFT UniMAX-R VER EC"],
+  ["TURKOV","ZENIT STANDART X E","П-В","Пластинч.","Компактная","Электр.","EC","300–1400","319 000 ₽","762 000 ₽","~6","Средний","SHUFT UniMAX-P PE EC"],
+  ["TURKOV","ZENIT HECO V E","П-В","Пластинч.","Верт.","Электр.","EC","350–2000","352 000 ₽","929 000 ₽","~7","Сред./Прем.","SHUFT UniMAX-P VEL EC"],
+  ["TURKOV","ZENIT HECO V W","П-В","Пластинч.","Верт.","Водяной","EC","750–2500","745 000 ₽","1 246 000 ₽","~6","Премиум","SHUFT UniMAX-P VWL EC"],
+  ["TURKOV","ZENIT HECO X W","П-В","Пластинч.","Горизонт.","Водяной","EC","560–2010","557 650 ₽","1 438 000 ₽","~6","Премиум","SHUFT UniMAX-P HE EC"],
+  ["TURKOV","Orbita V E","П-В","Роторный","Верт.","Электр.","EC","400–900","567 000 ₽","849 600 ₽","~4","Премиум","SHUFT UniMAX-R VER EC"],
+  ["TURKOV","Orbita VX","П-В","Роторный","Верт.","Электр.","EC","1500–4000","997 200 ₽","1 578 600 ₽","~4","High-End","❗ НЕТ АНАЛОГА У SHUFT"],
+  ["KOMFOVENT","OTD-R V-E","П-В","Пластинч.","Верт.","Электр.","EC","600–1600","446 000 ₽","959 000 ₽","~4","Премиум","SHUFT UniMAX-P VEL EC"],
+  ["KOMFOVENT","OTD-R H-E (ротор)","П-В","Роторный","Гориз.","Электр.","EC","500–2000","566 000 ₽","1 283 000 ₽","~5","Прем./High","SHUFT UniMAX-R VER EC"],
+  ["NAVEKA","UniMAX аналоги VEL EC","П-В","Пластинч.","Верт.","Электр.","EC","350–900","н/д","н/д","~4","Средний","SHUFT UniMAX-P VEL/VWL EC"],
+  ["RCS","RCS-U","П-В","Пластинч.","Компактная","Электр.","AC","350–1800","87 320 ₽","302 193 ₽","~6","Бюджет","SHUFT PVS Star"],
+  ["RCS","RCS-P 3.0","П-В","Роторный","Компактная","Электр.","EC-Inv","200–1300","123 000 ₽","320 000 ₽","~7","Бюджет","SHUFT RVX Universe"],
+];
+
+const priceData = [
+  ["UniMAX-P VEL EC","350","Электр.","EC","138 218","378 703","236 689","231 009","221 541","215 861","208 287","177 990","50.7%"],
+  ["UniMAX-P VEL EC","850","Электр.","EC","150 355","391 110","244 444","238 577","228 799","222 933","215 111","183 822","43.1%"],
+  ["UniMAX-P VEL EC","1400","Электр.","EC","212 877","818 501","511 563","499 286","478 823","466 546","450 176","384 696","111.5%"],
+  ["UniMAX-P VEL EC","2200","Электр.","EC","214 249","886 728","554 205","540 904","518 736","505 435","487 700","416 762","127.7%"],
+  ["UniMAX-P VWL EC","350","Водяной","EC","150 887","360 356","225 223","219 817","210 808","205 403","198 196","169 367","31.4%"],
+  ["UniMAX-P VWL EC","850","Водяной","EC","167 208","427 159","266 974","260 567","249 888","243 481","234 938","200 765","40.5%"],
+  ["UniMAX-P VWL EC","1400","Водяной","EC","221 854","669 492","418 433","408 390","391 653","381 610","368 221","314 661","66.0%"],
+  ["UniMAX-P VWL EC","2200","Водяной","EC","244 898","712 758","445 474","434 782","416 963","406 272","392 017","334 996","60.1%"],
+  ["UniMAX-P PE EC","350","Электр.","EC","133 510","431 474","269 671","263 199","252 412","245 940","237 311","202 793","77.7%"],
+  ["UniMAX-P PE EC","850","Электр.","EC","139 439","467 006","291 879","284 874","273 199","266 193","256 853","219 493","84.2%"],
+  ["UniMAX-P PE EC","1400","Электр.","EC","237 070","875 270","547 044","533 915","512 033","498 904","481 399","411 377","103.0%"],
+  ["UniMAX-P PE EC","2200","Электр.","EC","232 652","908 165","567 603","553 981","531 277","517 654","499 491","426 838","114.7%"],
+  ["UniMAX-P HE EC","350","Электр.","EC","155 342","563 138","351 961","343 514","329 436","320 989","309 726","264 675","99.4%"],
+  ["UniMAX-P HE EC","850","Водяной","EC","184 736","585 019","365 637","356 862","342 236","333 461","321 761","274 959","74.2%"],
+  ["UniMAX-R VER EC","350","Электр.","EC","177 510","447 309","279 568","272 859","261 676","254 966","246 020","210 235","38.6%"],
+  ["UniMAX-R VER EC","850","Электр.","EC","194 490","511 591","319 744","312 071","299 281","291 607","281 375","240 448","44.7%"],
+  ["UniMAX-R VER EC","1400","Электр.","EC","233 021","614 031","383 769","374 559","359 208","349 998","337 717","288 595","44.9%"],
+  ["UniMAX-R VER EC","2000","Электр.","EC","218 824","646 346","403 966","394 271","378 112","368 417","355 490","303 783","62.5%"],
+  ["PVS Star","350","Электр.","AC","н/д","87 320","54 575","53 265","51 082","49 772","48 026","41 040","н/д"],
+  ["PVS Star","650","Электр.","AC","н/д","112 500","70 313","68 625","65 813","64 125","61 875","52 875","н/д"],
+  ["PVS Star","1300","Электр.","AC","н/д","258 320","161 450","157 575","151 117","147 242","142 076","121 410","н/д"],
+  ["RVX Universe","150 inv","Электр.","EC-Inv","н/д","122 600","76 625","74 786","71 721","69 882","67 430","57 622","н/д"],
+  ["RVX Universe","350 inv","Электр.","EC-Inv","н/д","160 200","100 125","97 722","93 717","91 314","88 110","75 294","н/д"],
+  ["RVX Universe","800 inv","Электр.","EC-Inv","н/д","242 500","151 563","147 925","141 963","138 325","133 375","113 975","н/д"],
+  ["RVX Universe","1300 inv","Электр.","EC-Inv","н/д","331 300","207 063","201 993","193 811","188 741","182 215","155 711","н/д"],
+];
+
+const compData = [
+  ["BRIZ","ZPVP 450 VEL EC","Пластин.","Верт.","Электр.","EC","450","432 020 ₽","388 818 ₽","259 212 ₽","259 212 ₽","09.2025"],
+  ["BRIZ","ZPVP 850 VEL EC","Пластин.","Верт.","Электр.","EC","850","448 500 ₽","403 650 ₽","269 100 ₽","269 100 ₽","09.2025"],
+  ["BRIZ","ZPVP 1400 VEL EC","Пластин.","Верт.","Электр.","EC","1400","932 083 ₽","838 875 ₽","559 250 ₽","559 250 ₽","09.2025"],
+  ["BRIZ","ZPVP 2200 VEL EC","Пластин.","Верт.","Электр.","EC","2200","980 424 ₽","882 382 ₽","588 254 ₽","588 254 ₽","09.2025"],
+  ["BRIZ","ZPVP 450 VEL","Пластин.","Верт.","Электр.","AC","450","411 557 ₽","370 401 ₽","246 934 ₽","246 934 ₽","09.2025"],
+  ["BRIZ","ZPVP 800 VEL","Пластин.","Верт.","Электр.","AC","800","433 226 ₽","389 903 ₽","259 936 ₽","259 936 ₽","09.2025"],
+  ["BRIZ","ZPVP 1000 VEL","Пластин.","Верт.","Электр.","AC","1000","685 319 ₽","616 787 ₽","411 192 ₽","411 192 ₽","09.2025"],
+  ["BRIZ","ZPVP 450 VWL EC","Пластин.","Верт.","Водяной","EC","450","457 962 ₽","412 166 ₽","274 777 ₽","274 777 ₽","09.2025"],
+  ["BRIZ","ZPVP 850 VWL EC","Пластин.","Верт.","Водяной","EC","850","486 570 ₽","437 913 ₽","291 942 ₽","291 942 ₽","09.2025"],
+  ["BRIZ","ZPVP 1400 VWL EC","Пластин.","Верт.","Водяной","EC","1400","943 538 ₽","849 185 ₽","566 123 ₽","566 123 ₽","09.2025"],
+  ["BRIZ","ZPVP 2200 VWL EC","Пластин.","Верт.","Водяной","EC","2200","992 402 ₽","893 162 ₽","595 441 ₽","595 441 ₽","09.2025"],
+  ["BRIZ","ZPVP 450 PE EC","Пластин.","Подвес.","Электр.","EC","450","494 822 ₽","445 339 ₽","296 893 ₽","296 893 ₽","09.2025"],
+  ["BRIZ","ZPVP 850 PE EC","Пластин.","Подвес.","Электр.","EC","850","535 570 ₽","482 013 ₽","321 342 ₽","321 342 ₽","09.2025"],
+  ["BRIZ","ZPVP 1400 PE EC","Пластин.","Подвес.","Электр.","EC","1400","1 003 774 ₽","903 397 ₽","602 265 ₽","602 265 ₽","09.2025"],
+  ["BRIZ","ZPVP 2200 PE EC","Пластин.","Подвес.","Электр.","EC","2200","1 041 499 ₽","937 349 ₽","624 899 ₽","624 899 ₽","09.2025"],
+  ["BRIZ","ZPVR 450 HE EC","Роторный","Гориз.","Электр.","EC","450","н/д","463 339 ₽","308 893 ₽","308 893 ₽","09.2025"],
+  ["BRIZ","ZPVR 850 HE EC","Роторный","Гориз.","Электр.","EC","850","н/д","505 207 ₽","336 805 ₽","336 805 ₽","09.2025"],
+  ["BRIZ","ZPVR 1400 HE EC","Роторный","Гориз.","Электр.","EC","1400","730 678 ₽","657 610 ₽","438 407 ₽","438 407 ₽","09.2025"],
+  ["BRIZ","ZPVR 2200 HE EC","Роторный","Гориз.","Электр.","EC","2200","н/д","687 316 ₽","458 211 ₽","458 211 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 350 E","Пластин.","Верт.","Электр.","EC","350","359 000 ₽","н/д","н/д","251 300 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 550 E","Пластин.","Верт.","Электр.","EC","550","425 000 ₽","н/д","н/д","297 500 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 750 E","Пластин.","Верт.","Электр.","EC","750","568 000 ₽","н/д","н/д","397 600 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 900 E","Пластин.","Верт.","Электр.","EC","900","627 000 ₽","н/д","н/д","438 900 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 1500 E","Пластин.","Верт.","Электр.","EC","1500","788 000 ₽","н/д","н/д","551 600 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 2000 E","Пластин.","Верт.","Электр.","EC","2000","929 000 ₽","н/д","н/д","650 300 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 750 W","Пластин.","Верт.","Водяной","EC","750","745 000 ₽","н/д","н/д","521 500 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 900 W","Пластин.","Верт.","Водяной","EC","900","796 000 ₽","н/д","н/д","557 200 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 1500 W","Пластин.","Верт.","Водяной","EC","1500","1 012 000 ₽","н/д","н/д","708 400 ₽","09.2025"],
+  ["TURKOV","ZENIT HECO V 2500 W","Пластин.","Верт.","Водяной","EC","2500","1 246 000 ₽","н/д","н/д","872 200 ₽","09.2025"],
+  ["TURKOV","ZENIT STANDART X 300 E","Пластин.","Компакт.","Электр.","EC","300","319 000 ₽","н/д","н/д","223 300 ₽","09.2025"],
+  ["TURKOV","ZENIT STANDART X 500 E","Пластин.","Компакт.","Электр.","EC","500","378 000 ₽","н/д","н/д","264 600 ₽","09.2025"],
+  ["TURKOV","ZENIT STANDART X 700 E","Пластин.","Компакт.","Электр.","EC","700","392 000 ₽","н/д","н/д","274 400 ₽","09.2025"],
+  ["TURKOV","ZENIT STANDART X 1400 E","Пластин.","Компакт.","Электр.","EC","1400","762 000 ₽","н/д","н/д","533 400 ₽","09.2025"],
+  ["TURKOV","Orbita V 400 E","Роторный","Верт.","Электр.","EC","400","567 000 ₽","н/д","н/д","396 900 ₽","09.2025"],
+  ["TURKOV","Orbita V 600 E","Роторный","Верт.","Электр.","EC","600","644 400 ₽","н/д","н/д","451 080 ₽","09.2025"],
+  ["TURKOV","Orbita V 900 E","Роторный","Верт.","Электр.","EC","900","849 600 ₽","н/д","н/д","594 720 ₽","09.2025"],
+  ["TURKOV","Orbita VX 1500","Роторный","Верт.","Электр.","EC","1500","997 200 ₽","н/д","н/д","698 040 ₽","09.2025"],
+  ["TURKOV","Orbita VX 2000","Роторный","Верт.","Электр.","EC","2000","1 002 600 ₽","н/д","н/д","701 820 ₽","09.2025"],
+  ["TURKOV","Zenit HECO X 560 W","Пластин.","Гориз.","Водяной","EC","560","557 650 ₽","н/д","н/д","390 355 ₽","09.2025"],
+  ["TURKOV","Zenit HECO X 1510 W","Пластин.","Гориз.","Водяной","EC","1510","1 193 000 ₽","н/д","н/д","835 100 ₽","09.2025"],
+  ["KOMFOVENT","OTD-R-600-V-E","Пластин.","Верт.","Электр.","EC","600","446 000 ₽","н/д","312 200 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-800-V-E","Пластин.","Верт.","Электр.","EC","800","517 000 ₽","н/д","361 900 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-1600-V-E","Пластин.","Верт.","Электр.","EC","1600","959 000 ₽","н/д","671 300 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-600-V-W","Пластин.","Верт.","Водяной","EC","600","446 000 ₽","н/д","312 200 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-1200-V-HW","Пластин.","Верт.","Водяной","EC","1200","854 000 ₽","н/д","597 800 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-500-H-E","Роторный","Гориз.","Электр.","EC","500","566 000 ₽","н/д","396 200 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-1000-U-E","Роторный","Гориз.","Электр.","EC","1000","873 000 ₽","н/д","611 100 ₽","н/д","09.2025"],
+  ["KOMFOVENT","OTD-R-2000-U-E","Роторный","Гориз.","Электр.","EC","2000","1 283 000 ₽","н/д","898 100 ₽","н/д","09.2025"],
+  ["NAVEKA","VEL EC аналог 850","Пластин.","Верт.","Электр.","EC","850","н/д","н/д","н/д","186 032 ₽","09.2025"],
+  ["NAVEKA","VWL EC аналог 850","Пластин.","Верт.","Водяной","EC","850","н/д","н/д","н/д","265 291 ₽","09.2025"],
+  ["RCS","RCS-350-U","Пластин.","Компакт.","Электр.","AC","350","87 320 ₽","62 400 ₽","52 392 ₽","н/д","09.2025"],
+  ["RCS","RCS-500-U","Пластин.","Компакт.","Электр.","AC","500","96 510 ₽","67 400 ₽","57 906 ₽","н/д","09.2025"],
+  ["RCS","RCS-650-U","Пластин.","Компакт.","Электр.","AC","650","112 500 ₽","78 600 ₽","67 500 ₽","н/д","09.2025"],
+  ["RCS","RCS-800-U","Пластин.","Компакт.","Электр.","AC","800","140 370 ₽","100 300 ₽","84 222 ₽","н/д","09.2025"],
+  ["RCS","RCS-1250-U","Пластин.","Компакт.","Электр.","AC","1250","258 320 ₽","193 740 ₽","154 992 ₽","н/д","09.2025"],
+  ["RCS","RCS-200-P 3.0","Роторный","Компакт.","Электр.","EC-Inv","200","123 000 ₽","110 700 ₽","73 800 ₽","н/д","09.2025"],
+  ["RCS","RCS-450-P 3.0","Роторный","Компакт.","Электр.","EC-Inv","450","159 000 ₽","143 100 ₽","95 400 ₽","н/д","09.2025"],
+  ["RCS","RCS-800-P 3.0","Роторный","Компакт.","Электр.","EC-Inv","800","240 000 ₽","216 000 ₽","144 000 ₽","н/д","09.2025"],
+  ["RCS","RCS-1300-P 3.0","Роторный","Компакт.","Электр.","EC-Inv","1300","320 000 ₽","288 000 ₽","192 000 ₽","н/д","09.2025"],
+];
+
+const benchData = [
+  ["Plate+E+EC 350–500","UniMAX-P 350 VEL EC","215 861","BRIZ ZPVP 450 VEL EC","259 212","0.83","−17%","−43 351","SHUFT дешевле","Низкая"],
+  ["Plate+E+EC 350–500","UniMAX-P 350 VEL EC","215 861","TURKOV HECO V 350 E","251 300","0.86","−14%","−35 439","SHUFT дешевле","Низкая"],
+  ["Plate+E+EC 350–500","UniMAX-P 350 VEL EC","215 861","NAVEKA VEL EC D3","186 032","1.16","+16%","+29 829","NAVEKA ДЕШЕВЛЕ","ВЫСОКАЯ"],
+  ["Plate+E+EC 700–900","UniMAX-P 850 VEL EC","222 933","BRIZ ZPVP 850 VEL EC","269 100","0.83","−17%","−46 167","SHUFT дешевле","Низкая"],
+  ["Plate+E+EC 700–900","UniMAX-P 850 VEL EC","222 933","TURKOV HECO V 750 E","397 600","0.56","−44%","−174 667","SHUFT намного дешевле","Нет"],
+  ["Plate+E+EC 700–900","UniMAX-P 850 VEL EC","222 933","KOMFOVENT OTD-600-V-E","312 200","0.71","−29%","−89 267","SHUFT дешевле","Нет"],
+  ["Plate+E+EC 700–900","UniMAX-P 850 VEL EC","222 933","NAVEKA VWL EC D3","265 291","0.84","−16%","−42 358","SHUFT дешевле","Средняя"],
+  ["Plate+E+EC 1400+","UniMAX-P 1400 VEL EC","466 546","BRIZ ZPVP 1400 VEL EC","559 250","0.83","−17%","−92 704","SHUFT дешевле","Низкая"],
+  ["Plate+E+EC 1400+","UniMAX-P 1400 VEL EC","466 546","TURKOV HECO V 1500 E","551 600","0.85","−15%","−85 054","SHUFT дешевле","Низкая"],
+  ["Plate+E+EC 1400+","UniMAX-P 1400 VEL EC","466 546","KOMFOVENT OTD-1600-V-E","671 300","0.69","−31%","−204 754","SHUFT намного дешевле","Нет"],
+  ["Plate+W+EC 700–900","UniMAX-P 850 VWL EC","234 938","BRIZ ZPVP 850 VWL EC","291 942","0.81","−19%","−57 004","SHUFT дешевле","Низкая"],
+  ["Plate+W+EC 700–900","UniMAX-P 850 VWL EC","234 938","KOMFOVENT OTD-600-V-W","312 200","0.75","−25%","−77 262","SHUFT дешевле","Нет"],
+  ["Pendant 350–500","UniMAX-P 350 PE EC","237 311","НЕТ АНАЛОГОВ","н/д","N/A","N/A","N/A","МОНОПОЛИЯ SHUFT","Нет"],
+  ["Pendant 1400+","UniMAX-P 1400 PE EC","481 399","НЕТ АНАЛОГОВ","н/д","N/A","N/A","N/A","МОНОПОЛИЯ SHUFT","Нет"],
+  ["Горизонт. AC","UniMAX-P HE (AC)","н/д","НЕТ АНАЛОГОВ","н/д","N/A","N/A","N/A","МОНОПОЛИЯ SHUFT","Нет"],
+  ["Rotary+E 350–500","UniMAX-R 350 VER EC","246 020","BRIZ ZPVR 450 HE EC","308 893","0.80","−20%","−62 873","SHUFT дешевле","Низкая"],
+  ["Rotary+E 350–500","UniMAX-R 350 VER EC","246 020","TURKOV Orbita V 400 E","396 900","0.62","−38%","−150 880","SHUFT намного дешевле","Нет"],
+  ["Rotary+E 350–500","UniMAX-R 350 VER EC","246 020","KOMFOVENT OTD-500-H-E","396 200","0.62","−38%","−150 180","SHUFT намного дешевле","Нет"],
+  ["Rotary+E 700–900","UniMAX-R 850 VER EC","281 375","BRIZ ZPVR 850 HE EC","336 805","0.84","−16%","−55 430","SHUFT дешевле","Низкая"],
+  ["Rotary+E 700–900","UniMAX-R 850 VER EC","281 375","TURKOV Orbita V 600 E","451 080","0.62","−38%","−169 705","SHUFT намного дешевле","Нет"],
+  ["Compact PVS 350","PVS Star 350","48 026","RCS-350-U дилер","52 392","0.92","−8%","−4 366","Паритет RCS","Средняя"],
+  ["Compact RVX 800","RVX Universe 800","133 375","RCS-800-P 3.0 дилер","144 000","0.93","−7%","−10 625","Паритет RCS","Средняя"],
+];
+
+const gapData = [
+  ["Plate | Верт. | Электр. | AC (VEL)","✅ VEL","✅ VEL","❌","❌","✅","❌","2","Умеренный"],
+  ["Plate | Верт. | Электр. | EC (VEL EC)","✅ VEL EC","✅ VEL EC","✅ HECO V E","❌","✅","❌","3","Высококонкурентный"],
+  ["Plate | Верт. | Вода | AC (VWL)","✅ VWL","✅ VWL","❌","✅ V-W","✅","❌","3","Умеренный"],
+  ["Plate | Верт. | Вода | EC (VWL EC)","✅ VWL EC","✅ VWL EC","✅ HECO V W","✅ V-W","✅","❌","4","Очень конкурентный"],
+  ["Plate | Подвесн. | Электр. | AC (PE)","✅ PE","❌","❌","❌","❌","❌","0","🏆 МОНОПОЛИЯ SHUFT"],
+  ["Plate | Подвесн. | Электр. | EC (PE EC)","✅ PE EC","❌","❌","❌","❌","❌","0","🏆 МОНОПОЛИЯ SHUFT"],
+  ["Plate | Гориз. | Электр. | AC (HE)","✅ HE","❌","❌","❌","❌","❌","0","🏆 МОНОПОЛИЯ SHUFT"],
+  ["Plate | Гориз. | Электр. | EC (HE EC)","✅ HE EC","❌","✅ HECO X","❌","❌","❌","1","Vs TURKOV"],
+  ["Plate | Гориз. | Вода | EC","✅ HE EC","❌","✅ HECO X W","❌","❌","❌","1","Vs TURKOV"],
+  ["Rotary | Верт. | Электр. | EC (VER EC)","✅ VER EC","✅ ZPVR HE EC","✅ Orbita V E","✅ H-E","❌","❌","3","Конкурентный"],
+  ["Rotary | Верт. | Вода | EC (VWR EC)","✅ VWR EC","✅ ZPVR HW EC","❌","✅ H-W","❌","❌","2","Умеренный"],
+  ["Compact | PVS | Plate | AC","✅ PVS Star","❌","❌","❌","❌","✅ RCS-U","1","Vs RCS"],
+  ["Compact | RVX | Rotary | EC-Inv","✅ RVX","❌","❌","❌","❌","✅ RCS-P","1","Vs RCS"],
+  ["Supply-only | Compact | Электр.","✅ CAU/VIM","❌","❌","❌","❌","❌","0","🏆 МОНОПОЛИЯ SHUFT"],
+  ["Rotary | Large 1500+ | Электр.","❌ GAP","❌","✅ Orbita VX","✅ H-E 1500+","❌","❌","Пробел","⚠️ GAP у SHUFT"],
+  ["Plate | Верт. | Вода | 2500+","❌ GAP","❌","✅ HECO 2500W","❌","❌","❌","Пробел","⚠️ GAP у SHUFT"],
+];
+
+const pciTableData = [
+  ["Plate+E+EC Верт.","350–500","215 861","BRIZ ZPVP 450 VEL EC","259 212","0.83","✅ СИЛЬНЫЙ (−17%)","Удерживать позицию"],
+  ["Plate+E+EC Верт.","700–900","222 933","BRIZ ZPVP 850 VEL EC","269 100","0.83","✅ СИЛЬНЫЙ (−17%)","Удерживать позицию"],
+  ["Plate+E+EC Верт.","1400+","466 546","BRIZ ZPVP 1400 VEL EC","559 250","0.83","✅ СИЛЬНЫЙ (−17%)","Удерживать позицию"],
+  ["Plate+E+EC Верт.","350–500","215 861","NAVEKA VEL EC D3","186 032","1.16","❌ СЛАБЫЙ (+16%)","TCO-калькулятор / EC-экономия"],
+  ["Plate+W+EC Верт.","1400+","368 221","BRIZ ZPVP 1400 VWL EC","566 123","0.65","✅✅ ОЧЕНЬ СИЛЬНЫЙ (−35%)","Агрессивный push"],
+  ["Plate+E+EC Подв.","350–2200","237 311+","НЕТ АНАЛОГОВ","н/д","N/A","🏆 МОНОПОЛИЯ","Маркетинг PE уникальности"],
+  ["Rotary+E+EC Верт.","350–500","246 020","BRIZ ZPVR 450 HE EC","308 893","0.80","✅ СИЛЬНЫЙ (−20%)","Удерживать позицию"],
+  ["Rotary+E+EC Верт.","350–500","246 020","TURKOV Orbita V 400 E","396 900","0.62","✅✅ ОЧЕНЬ СИЛЬНЫЙ (−38%)","ПРИОРИТЕТ — замещение Orbita"],
+  ["Rotary+E+EC Верт.","700–900","281 375","TURKOV Orbita V 600 E","451 080","0.62","✅✅ ОЧЕНЬ СИЛЬНЫЙ (−38%)","ПРИОРИТЕТ — замещение Orbita"],
+  ["Compact Plate/Rotary","150–1300","48–182 тр","RCS дилер","52–192 тр","0.93","⚠️ УМЕРЕННЫЙ (−7%)","Ценовой паритет RCS"],
+];
+
+const marginData = [
+  ["UniMAX-P 350 VEL EC","138 218","378 703","236 689","231 009","221 541","215 861","208 287","177 990","50.7%"],
+  ["UniMAX-P 850 VEL EC","150 355","391 110","244 444","238 577","228 799","222 933","215 111","183 822","43.1%"],
+  ["UniMAX-P 1400 VEL EC","212 877","818 501","511 563","499 286","478 823","466 546","450 176","384 696","111.5%"],
+  ["UniMAX-P 350 VWL EC","150 887","360 356","225 223","219 817","210 808","205 403","198 196","169 367","31.4%"],
+  ["UniMAX-P 350 PE EC","133 510","431 474","269 671","263 199","252 412","245 940","237 311","202 793","77.7%"],
+  ["UniMAX-P 1400 PE EC","237 070","875 270","547 044","533 915","512 033","498 904","481 399","411 377","103.0%"],
+  ["UniMAX-R 350 VER EC","177 510","447 309","279 568","272 859","261 676","254 966","246 020","210 235","38.6%"],
+  ["UniMAX-R 850 VER EC","194 490","511 591","319 744","312 071","299 281","291 607","281 375","240 448","44.7%"],
+];
+
+// ── RENDER HELPERS ──────────────────────────────────────────────────
+const brandCls = {SHUFT:"shuft",BRIZ:"briz",TURKOV:"turkov",KOMFOVENT:"komf",NAVEKA:"naveka",RCS:"rcs"};
+const fmt = v => String(v).includes("₽") || String(v).includes("н/д") || String(v).includes("✅") || String(v).includes("❌") || String(v).includes("N/A") ? v : (isNaN(v.toString().replace(/\s/g,'')) ? v : v);
+
+function pciColor(v){
+  const n=parseFloat(v);
+  if(isNaN(n))return"badge badge-gold";
+  if(n<=0.70)return"badge badge-green";
+  if(n<=0.89)return"badge badge-green";
+  if(n<=0.99)return"badge badge-blue";
+  return"badge badge-red";
+}
+function threatBadge(t){
+  if(t==="ВЫСОКАЯ")return`<span class="badge badge-red">${t}</span>`;
+  if(t==="Средняя")return`<span class="badge badge-orange">${t}</span>`;
+  if(t==="Низкая")return`<span class="badge badge-green">${t}</span>`;
+  return`<span class="badge badge-gray">${t}</span>`;
+}
+function posBadge(p){
+  if(p.includes("МОНОПОЛИЯ"))return`<span class="badge badge-gold">${p}</span>`;
+  if(p.includes("GAP у SHUFT"))return`<span class="badge badge-red">${p}</span>`;
+  if(p.includes("Высококонкурентный")||p.includes("Очень конкур"))return`<span class="badge badge-orange">${p}</span>`;
+  if(p.includes("Конкурентный"))return`<span class="badge badge-orange">${p}</span>`;
+  return`<span class="badge badge-gray">${p}</span>`;
+}
+function statusBadge(s){
+  if(s.includes("МОНОПОЛИЯ"))return`<span class="badge badge-gold">${s}</span>`;
+  if(s.includes("NAVEKA ДЕШЕВЛЕ"))return`<span class="badge badge-red">${s}</span>`;
+  if(s.includes("намного"))return`<span class="badge badge-green">${s}</span>`;
+  if(s.includes("дешевле"))return`<span class="badge badge-green">${s}</span>`;
+  if(s.includes("Паритет"))return`<span class="badge badge-blue">${s}</span>`;
+  return`<span class="badge badge-gray">${s}</span>`;
+}
+function pciRatingBadge(r){
+  if(r.includes("ОЧЕНЬ"))return`<span class="badge badge-green">${r}</span>`;
+  if(r.includes("СИЛЬНЫЙ"))return`<span class="badge badge-green">${r}</span>`;
+  if(r.includes("МОНОПОЛИЯ"))return`<span class="badge badge-gold">${r}</span>`;
+  if(r.includes("СЛАБЫЙ"))return`<span class="badge badge-red">${r}</span>`;
+  return`<span class="badge badge-orange">${r}</span>`;
+}
+
+// ── FILL TABLES ──────────────────────────────────────────────────
+// Positioning
+const posT=document.getElementById("posTable");
+posData.forEach(r=>{
+  const pci=r[6];
+  const pciDisp=pci===null?'<span class="badge badge-gold">N/A</span>':`<div class="pci-bar-wrap"><div class="pci-bar" style="width:${Math.min(pci,1.3)*60}px;background:${pci>1?'#c00000':pci<0.80?'#375623':'#70ad47'}"></div><span class="${pciColor(pci)}">${pci}</span></div>`;
+  posT.innerHTML+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${pciDisp}</td><td>${statusBadge(r[7])}</td></tr>`;
+});
+
+// Taxonomy
+let taxRows=taxData;
+function filterTax(){
+  const q=document.getElementById("taxSearch").value.toLowerCase();
+  const b=document.getElementById("taxBrand").value;
+  const s=document.getElementById("taxSeg").value;
+  taxRows=taxData.filter(r=>
+    (!q||r.join(" ").toLowerCase().includes(q))&&
+    (!b||r[0]===b)&&(!s||r[11]===s));
+  renderTax();
+}
+function renderTax(){
+  const t=document.getElementById("taxTable");
+  t.innerHTML="";
+  taxRows.forEach(r=>{
+    const cls=brandCls[r[0]]||"";
+    t.innerHTML+=`<tr class="${cls}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td><td>${r[10]}</td><td>${r[11]}</td><td style="max-width:200px;white-space:normal">${r[12]}</td></tr>`;
+  });
+}
+renderTax();
+
+// Pricing
+function filterPricing(){
+  const q=document.getElementById("priceSearch").value.toLowerCase();
+  const t=document.getElementById("priceType").value;
+  const rows=priceData.filter(r=>(!q||r[0].toLowerCase().includes(q))&&(!t||r[0].includes(t)));
+  const tb=document.getElementById("priceTable");tb.innerHTML="";
+  const lineColors={"UniMAX-P VEL EC":"#dae3f3","UniMAX-P VWL EC":"#d2e8ff","UniMAX-P PE EC":"#c8e2ff","UniMAX-P HE EC":"#bfe0ff","UniMAX-R VER EC":"#e2efda","UniMAX-R VWR EC":"#cce8cc","PVS Star":"#f2f2f2","RVX Universe":"#e8e8e8"};
+  rows.forEach(r=>{
+    const bg=lineColors[r[0]]||"#fff";
+    const m=parseFloat(r[12]);
+    const mCls=isNaN(m)?"":m>60?"margin-ok":m>35?"margin-warn":"margin-risk";
+    tb.innerHTML+=`<tr style="background:${bg}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="col-retail">${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td><td class="col-d3">${r[10]}</td><td>${r[11]}</td><td class="${mCls}">${r[12]}</td></tr>`;
+  });
+}
+filterPricing();
+
+// Competitors
+function filterComp(){
+  const q=document.getElementById("compSearch").value.toLowerCase();
+  const b=document.getElementById("compBrand").value;
+  const t=document.getElementById("compType").value;
+  const rows=compData.filter(r=>(!q||r[1].toLowerCase().includes(q))&&(!b||r[0]===b)&&(!t||r[2]===t));
+  const tb=document.getElementById("compTable");tb.innerHTML="";
+  rows.forEach(r=>{
+    const cls=brandCls[r[0]]||"";
+    tb.innerHTML+=`<tr class="${cls}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td><td>${r[10]}</td><td>${r[11]}</td></tr>`;
+  });
+}
+filterComp();
+
+// Benchmarking
+const benchT=document.getElementById("benchTable");
+benchData.forEach(r=>{
+  const pci=parseFloat(r[5]);
+  const pciDisp=isNaN(pci)?`<span class="badge badge-gold">${r[5]}</span>`:`<div class="pci-bar-wrap"><div class="pci-bar" style="width:${Math.min(pci,1.3)*50}px;background:${pci>1?'#c00000':pci<0.80?'#375623':'#70ad47'}"></div><span class="${pciColor(r[5])}">${r[5]}</span></div>`;
+  benchT.innerHTML+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td>${pciDisp}</td><td><b>${r[6]}</b></td><td>${r[7]}</td><td>${statusBadge(r[8])}</td><td>${threatBadge(r[9])}</td></tr>`;
+});
+
+// Gap
+const gapT=document.getElementById("gapTable");
+gapData.forEach(r=>{
+  gapT.innerHTML+=`<tr><td style="white-space:normal;min-width:220px">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${posBadge(r[8])}</td></tr>`;
+});
+
+// PCI table
+const pciT=document.getElementById("pciTable");
+pciTableData.forEach(r=>{
+  const pci=parseFloat(r[5]);
+  const pciDisp=isNaN(pci)?`<span class="badge badge-gold">N/A</span>`:`<div class="pci-bar-wrap"><div class="pci-bar" style="width:${Math.min(pci,1.3)*60}px;background:${pci>1?'#c00000':pci<0.80?'#375623':'#70ad47'}"></div><span class="${pciColor(r[5])}">${r[5]}</span></div>`;
+  pciT.innerHTML+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td>${pciDisp}</td><td>${pciRatingBadge(r[6])}</td><td style="white-space:normal;max-width:200px">${r[7]}</td></tr>`;
+});
+
+// Margin
+const marginT=document.getElementById("marginTable");
+marginData.forEach(r=>{
+  const m=parseFloat(r[8]);
+  const mCls=m>60?"margin-ok":m>35?"margin-warn":"margin-risk";
+  marginT.innerHTML+=`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td class="col-d3">${r[7]}</td><td>${r[8]}</td><td class="${mCls}">${r[9]}</td></tr>`;
+});
+
+// ── CHARTS ───────────────────────────────────────────────────────
+Chart.defaults.font.family="'Segoe UI',Arial,sans-serif";
+Chart.defaults.font.size=11;
+
+// PCI Bar chart (Dashboard)
+new Chart(document.getElementById("chartPCI"),{
+  type:"bar",
+  data:{
+    labels:["Plate+E 350-500\nvs BRIZ","Plate+E 700-900\nvs BRIZ","Plate+E 1400+\nvs BRIZ","Plate+W 1400+\nvs BRIZ","Rotary+E 350-500\nvs BRIZ","Rotary+E 350-500\nvs Orbita","Rotary+E 700-900\nvs Orbita","vs NAVEKA VEL EC"],
+    datasets:[{
+      label:"PCI (SHUFT D3 / Конкурент)",
+      data:[0.83,0.83,0.83,0.65,0.80,0.62,0.62,1.16],
+      backgroundColor:d=>d.raw>1?"rgba(192,0,0,0.7)":d.raw<0.75?"rgba(55,86,35,0.7)":"rgba(70,114,196,0.7)",
+      borderRadius:4,
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:d=>`PCI: ${d.raw} (${d.raw<1?((1-d.raw)*100).toFixed(0)+"% дешевле":"+"+(((d.raw-1)*100).toFixed(0))+"% дороже"})`}}},
+    scales:{
+      y:{min:0,max:1.4,ticks:{callback:v=>v.toFixed(2)},grid:{color:"#eee"}},
+      x:{ticks:{maxRotation:30}}
+    }
+  }
+});
+
+// Price ranges (Dashboard)
+new Chart(document.getElementById("chartRanges"),{
+  type:"bar",
+  data:{
+    labels:["CAU/VIM","UniMAX-P VEL EC","UniMAX-P VWL EC","UniMAX-P PE EC","UniMAX-R VER EC","PVS Star","RVX Universe"],
+    datasets:[
+      {label:"Мин розница",data:[37803,378703,360356,431474,447309,84000,122600],backgroundColor:"rgba(157,195,230,0.5)",borderRadius:3},
+      {label:"Макс розница",data:[89672,886728,712758,908165,939520,331300,331300],backgroundColor:"rgba(31,78,121,0.7)",borderRadius:3}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,indexAxis:"y",
+    plugins:{legend:{position:"top"},tooltip:{callbacks:{label:d=>`${d.dataset.label}: ${d.raw.toLocaleString('ru-RU')} ₽`}}},
+    scales:{x:{ticks:{callback:v=>(v/1000).toFixed(0)+"тр"},grid:{color:"#eee"}}}
+  }
+});
+
+// PCI chart (PCI page)
+new Chart(document.getElementById("chartPCI2"),{
+  type:"bar",
+  data:{
+    labels:["P+E+EC 350\nvs BRIZ","P+E+EC 850\nvs BRIZ","P+E+EC 1400\nvs BRIZ","P+W+EC 1400\nvs BRIZ","R+E 350\nvs BRIZ","R+E 350\nvs Orbita","R+E 850\nvs Orbita","vs NAVEKA"],
+    datasets:[{
+      label:"PCI",
+      data:[0.83,0.83,0.83,0.65,0.80,0.62,0.62,1.16],
+      backgroundColor:d=>d.raw>1?"rgba(192,0,0,0.75)":d.raw<0.75?"rgba(55,86,35,0.75)":"rgba(70,114,196,0.75)",
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},annotation:{annotations:{line1:{type:"line",y:1,borderColor:"#c00000",borderWidth:2,borderDash:[5,5],label:{content:"PCI=1.0 (паритет)",display:true,position:"end",font:{size:10}}}}}},
+    scales:{y:{min:0,max:1.4,ticks:{callback:v=>v.toFixed(2)}},x:{ticks:{maxRotation:30}}}
+  }
+});
+
+// Margin chart
+new Chart(document.getElementById("chartMargin"),{
+  type:"bar",
+  data:{
+    labels:["UniMAX-P\n350 VEL EC","UniMAX-P\n850 VEL EC","UniMAX-P\n1400 VEL EC","UniMAX-P\n350 VWL EC","UniMAX-P\n350 PE EC","UniMAX-R\n350 VER EC","UniMAX-R\n850 VER EC"],
+    datasets:[
+      {label:"ТЦ (закупка)",data:[138218,150355,212877,150887,133510,177510,194490],backgroundColor:"rgba(89,89,89,0.6)",stack:"s",borderRadius:2},
+      {label:"Маржа до Д3",data:[208287-138218,215111-150355,450176-212877,198196-150887,237311-133510,246020-177510,281375-194490],backgroundColor:"rgba(112,173,71,0.75)",stack:"s",borderRadius:2},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:"top"},tooltip:{callbacks:{label:d=>`${d.dataset.label}: ${d.raw.toLocaleString('ru-RU')} ₽`}}},
+    scales:{x:{ticks:{maxRotation:30}},y:{ticks:{callback:v=>(v/1000).toFixed(0)+"тр"},stacked:true}}
+  }
+});
+
+// Gap radar/matrix chart
+new Chart(document.getElementById("chartGap"),{
+  type:"bar",
+  data:{
+    labels:gapData.map(r=>r[0].replace(" | ","\n").substring(0,30)),
+    datasets:[
+      {label:"SHUFT",data:gapData.map(r=>r[1].includes("✅")?1:0),backgroundColor:"rgba(68,114,196,0.8)",borderRadius:2},
+      {label:"BRIZ",data:gapData.map(r=>r[2].includes("✅")?1:0),backgroundColor:"rgba(112,173,71,0.7)",borderRadius:2},
+      {label:"TURKOV",data:gapData.map(r=>r[3].includes("✅")?1:0),backgroundColor:"rgba(237,125,49,0.7)",borderRadius:2},
+      {label:"KOMFOVENT",data:gapData.map(r=>r[4].includes("✅")?1:0),backgroundColor:"rgba(150,150,150,0.6)",borderRadius:2},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,indexAxis:"y",
+    plugins:{legend:{position:"top"}},
+    scales:{x:{stacked:true,max:4,ticks:{callback:v=>["","Частично","Есть","Несколько","Все"][v]||v}},y:{stacked:true,ticks:{font:{size:9}}}}
+  }
+});
+
+// ── NAVIGATION ───────────────────────────────────────────────────
+function showPage(id,el){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  el.classList.add("active");
+}
+</script>
+</body>
+</html>
